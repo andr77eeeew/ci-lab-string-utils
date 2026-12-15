@@ -67,6 +67,16 @@ SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 5) AS todo \gset
   COMMIT;
 \endif
 
+-- ---------- V6 ----------
+SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 6) AS todo \gset
+\if :todo
+  \echo 'V6__heat_reading_low_flow_idx.sql: applying'
+  BEGIN;
+  \ir migration/V6__heat_reading_low_flow_idx.sql
+  INSERT INTO schema_history (version, script) VALUES (6, 'V6__heat_reading_low_flow_idx.sql');
+  COMMIT;
+\endif
+
 \echo 'Schema history:'
 SELECT version, script, to_char(installed_on, 'YYYY-MM-DD HH24:MI') AS installed
 FROM schema_history ORDER BY version;

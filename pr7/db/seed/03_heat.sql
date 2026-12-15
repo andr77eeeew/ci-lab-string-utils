@@ -53,7 +53,8 @@ JOIN heat_substation s ON s.code = v.itp;
 --             добовий хід ±3 °C (максимум о 15:00), шум; 18.11 - теплий день (+15 °C);
 --   frac    - частка розрахункового навантаження (20 - t_out) / 40;
 --   f       - потрібна частка номіналу: ІТП з регулятором стежить за погодою
---             і вночі знижує подачу на 15 %; ІТП без регулятора реагує слабко («перетоп»);
+--             і вночі (23:00-05:00) знижує подачу на 20 %; ІТП без регулятора
+--             реагує на погоду слабко і постійно «перетоплює»;
 --   g       - витрата майже стала (якісне регулювання), під час аварії насоса 0,1-0,3 м³/год;
 --   t_sup   - t_ret + Q / (1,163 · G), щоб потужність відповідала плану.
 INSERT INTO heat_reading (substation_id, measured_at, t_sup, t_ret, g)
@@ -73,8 +74,9 @@ base AS (
          s.nominal_kw::float8 AS nom,
          CASE WHEN s.is_automated
               THEN (0.1 + 0.9 * greatest(0.05, (20 - w.t_out) / 40.0))
-                   * CASE WHEN extract(hour FROM w.lt) < 5 THEN 0.85 ELSE 1 END
-              ELSE 0.25 + 0.5 * greatest(0.05, (20 - w.t_out) / 40.0)
+                   * CASE WHEN extract(hour FROM w.lt) >= 23
+                            OR extract(hour FROM w.lt) < 5 THEN 0.8 ELSE 1 END
+              ELSE 0.35 + 0.45 * greatest(0.05, (20 - w.t_out) / 40.0)
          END AS f,
          (s.code = 'ITP-04' AND w.lt >= '2025-11-12 08:00' AND w.lt < '2025-11-12 14:00') AS pump_off
   FROM heat_substation s
