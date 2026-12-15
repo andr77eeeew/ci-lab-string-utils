@@ -57,6 +57,16 @@ SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 4) AS todo \gset
 
 -- ---------- нові міграції (V5, V6 ...) додавайте нижче за тим самим зразком ----------
 
+-- ---------- V5 ----------
+SELECT NOT EXISTS (SELECT 1 FROM schema_history WHERE version = 5) AS todo \gset
+\if :todo
+  \echo 'V5__heat_substations.sql: applying'
+  BEGIN;
+  \ir migration/V5__heat_substations.sql
+  INSERT INTO schema_history (version, script) VALUES (5, 'V5__heat_substations.sql');
+  COMMIT;
+\endif
+
 \echo 'Schema history:'
 SELECT version, script, to_char(installed_on, 'YYYY-MM-DD HH24:MI') AS installed
 FROM schema_history ORDER BY version;
