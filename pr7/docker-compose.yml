@@ -32,6 +32,7 @@ services:
     volumes:
       - ./docker/servers.json:/pgadmin4/servers.json:ro
       - ./:/pr7:ro                               # файли роботи доступні в PSQL Tool як /pr7/...
+      - ../pr8:/pr8:ro                           # файли ПР8 — як /pr8/...
     depends_on:
       postgres:
         condition: service_healthy
