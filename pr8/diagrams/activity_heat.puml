@@ -1,0 +1,60 @@
+@startuml activity_heat
+' Діаграма діяльності «Щодобова діагностика індивідуальних теплових пунктів» (варіант 2, ПР8)
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam ActivityBackgroundColor #F7F8FB
+skinparam ActivityBorderColor #1E2761
+skinparam ActivityDiamondBackgroundColor #FFF6E0
+skinparam ActivityDiamondBorderColor #B8912F
+skinparam SwimlaneBorderColor #5B6472
+skinparam ArrowColor #5B6472
+
+|Система диспетчеризації|
+start
+:Отримати погодинні виміри ІТП
+(t_sup, t_ret, G) за минулу добу;
+:Обчислити добові ознаки
+(подання kb.v_facts_heat);
+:Пряме виведення
+kb.infer('heat', доба, доба);
+if (Рекомендовано\nmaintenance_ticket?) then (так)
+  |Служба КВПіА|
+  :Перевірити зв'язок з контролером,
+  витратомір і датчики температури;
+  |Система диспетчеризації|
+else (ні)
+endif
+if (Рекомендовано\nrepair_crew?) then (так)
+  |Диспетчер|
+  :Переглянути пояснення kb.explain('heat', …)
+  і зателефонувати черговому на ІТП;
+  if (Аварію підтверджено?) then (так)
+    |Аварійна бригада|
+    :Виїхати на ІТП, відновити
+    роботу циркуляційного насоса;
+  else (ні)
+    |Диспетчер|
+    :Позначити хибне спрацювання
+    і передати інженеру знань;
+  endif
+  |Система диспетчеризації|
+else (ні)
+endif
+if (Рекомендовано\nnetwork_claim?) then (так)
+  |Диспетчер|
+  :Перевірити температуру подачі на вводі
+  і надіслати претензію теплопостачальнику;
+  |Система диспетчеризації|
+else (ні)
+endif
+if (Рекомендовано\nreduce_supply?) then (так)
+  |Енергоменеджер|
+  :Знизити подачу на ІТП
+  або налагодити регулятор;
+  |Система диспетчеризації|
+else (ні)
+endif
+:Зберегти журнал спрацювань
+і рішення людей;
+stop
+@enduml
