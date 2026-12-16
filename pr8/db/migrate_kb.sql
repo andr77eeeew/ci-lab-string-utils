@@ -30,15 +30,15 @@ SELECT NOT EXISTS (SELECT 1 FROM schema_history
 \endif
 
 -- ---------- V9 (ваш варіант; розкоментуйте на кроці 10) ----------
--- SELECT NOT EXISTS (SELECT 1 FROM schema_history
---                    WHERE version = 9) AS todo \gset
--- \if :todo
---   \echo 'V9__kb_variant.sql: applying'
---   BEGIN;
---   \ir migration/V9__kb_variant.sql
---   INSERT INTO schema_history (version, script)
---   VALUES (9, 'V9__kb_variant.sql');
---   COMMIT;
--- \endif
+SELECT NOT EXISTS (SELECT 1 FROM schema_history
+                   WHERE version = 9) AS todo \gset
+\if :todo
+  \echo 'V9__kb_heat.sql: applying'
+  BEGIN;
+  \ir migration/V9__kb_heat.sql
+  INSERT INTO schema_history (version, script)
+  VALUES (9, 'V9__kb_heat.sql');
+  COMMIT;
+\endif
 
 SELECT version, script FROM schema_history ORDER BY version;
